@@ -1,8 +1,11 @@
+import argparse
+from pathlib import Path
+
 import copy
 import time
 
 import torch
-from torchvision.datasets import FashionMNIST
+from fashion_data import FashionMNIST
 from torchvision import transforms
 import torch.utils.data as Data
 import numpy as np
@@ -35,12 +38,12 @@ def train_val_data_process():
 def train_model_process(model, train_dataloader, val_dataloader, num_epochs):
     # 设定训练所用到的设备，有GPU用GPU没有GPU用CPU
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    # 将模型放入到训练设备中，这一步可以放在optimizer之前，就是先移动模型，再创建优化器
+    model = model.to(device)
     # 使用Adam优化器，学习率为0.001
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
     # 损失函数为交叉熵函数
     criterion = nn.CrossEntropyLoss()
-    # 将模型放入到训练设备中，这一步可以放在optimizer之前，就是先移动模型，再创建优化器
-    model = model.to(device)
     # 复制当前模型的参数
     best_model_wts = copy.deepcopy(model.state_dict())
 
@@ -195,10 +198,20 @@ def matplot_acc_loss(train_process):
     plt.xlabel("epoch")
     plt.ylabel("acc")
     plt.legend()
-    plt.show()
+    Path("results").mkdir(exist_ok=True)
+    train_process.to_csv("results/history.csv", index=False)
+    plt.savefig("results/curves.png", dpi=150, bbox_inches="tight")
+    if plt.get_backend().lower() != "agg":
+        plt.show()
+    plt.close()
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--epochs", type=int, default=20)
+    args = parser.parse_args()
+    if args.epochs < 1:
+        parser.error("--epochs 至少为 1")
     # 加载需要的模型
     LeNet = LeNet()
     # 加载数据集
@@ -215,5 +228,5 @@ if __name__ == '__main__':
     # raise SystemExit  # 临时停止程序，避免开始20轮训练
     
     # 利用现有的模型进行模型的训练
-    train_process = train_model_process(LeNet, train_data, val_data, num_epochs=20)
+    train_process = train_model_process(LeNet, train_data, val_data, num_epochs=args.epochs)
     matplot_acc_loss(train_process)

@@ -1,0 +1,16 @@
+# 本机环境和 Python 缓存
+.idea/
+.vscode/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+.env
+
+# 仅忽略根目录可重新下载的 FashionMNIST，保留电力设备数据
+/data/
+/results/
+/lenetfuxian/results/before_display/

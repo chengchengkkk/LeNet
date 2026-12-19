@@ -1,3 +1,4 @@
+import argparse
 import copy
 import time
 
@@ -98,8 +99,13 @@ def matplot_acc_loss(train_process):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--epochs", type=int, default=20)
+    args = parser.parse_args()
+    if args.epochs < 1:
+        parser.error("--epochs 至少为 1")
     torch.manual_seed(17)
     model = LeNet()
     train_data, val_data = train_val_data_process()
-    train_process = train_model_process(model, train_data, val_data, num_epochs=20)
+    train_process = train_model_process(model, train_data, val_data, num_epochs=args.epochs)
     matplot_acc_loss(train_process)

@@ -1,4 +1,4 @@
-from torchvision.datasets import FashionMNIST
+from fashion_data import FashionMNIST
 from torchvision import transforms
 import torch.utils.data as Data
 import numpy as np

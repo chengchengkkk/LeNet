@@ -1,8 +1,10 @@
+from pathlib import Path
+from matplotlib import font_manager
 import torch
 import torch.utils.data as Data
 import matplotlib.pyplot as plt
 from torchvision import transforms
-from torchvision.datasets import FashionMNIST
+from fashion_data import FashionMNIST
 from model import LeNet
 
 
@@ -24,9 +26,15 @@ def show_predictions(images, predictions, labels):
     # 列表下标就是 FashionMNIST 的类别编号，例如 1 是裤子，9 是短靴。
     names = ["T恤", "裤子", "套头衫", "连衣裙", "外套",
              "凉鞋", "衬衫", "运动鞋", "包", "短靴"]
+    chinese = "Microsoft YaHei" in {font.name for font in font_manager.fontManager.ttflist}
+    font = "Microsoft YaHei" if chinese else "DejaVu Sans"
+    if not chinese:
+        names = ["T-shirt", "Trouser", "Pullover", "Dress", "Coat",
+                 "Sandal", "Shirt", "Sneaker", "Bag", "Ankle boot"]
     fig, axes = plt.subplots(4, 5, figsize=(10, 8), constrained_layout=True)
-    fig.suptitle("随机抽取 20 张测试图片    绿色表示预测正确，红色表示预测错误",
-                 fontfamily="Microsoft YaHei", fontsize=14)
+    fig.suptitle("随机抽取 20 张测试图片    绿色表示预测正确，红色表示预测错误" if chinese
+                 else "20 test images    Green = correct, red = incorrect",
+                 fontfamily=font, fontsize=14)
 
     # axes.flat 按从左到右、从上到下的顺序遍历 20 个小图。
     for i, ax in enumerate(axes.flat):
@@ -36,10 +44,15 @@ def show_predictions(images, predictions, labels):
 
         # images 的形状是 [20, 1, 28, 28]，取第 i 张图的第 0 个灰度通道。
         ax.imshow(images[i, 0], cmap="gray")
-        ax.set_title(f"预测：{names[pred]}\n真实：{names[true]}",
-                     color=color, fontfamily="Microsoft YaHei", fontsize=11)
+        title = (f"预测：{names[pred]}\n真实：{names[true]}" if chinese
+                 else f"Pred: {names[pred]}\nTrue: {names[true]}")
+        ax.set_title(title, color=color, fontfamily=font, fontsize=11)
         ax.axis("off")
-    plt.show()
+    Path("results").mkdir(exist_ok=True)
+    fig.savefig("results/predictions.png", dpi=140)
+    if plt.get_backend().lower() != "agg":
+        plt.show()
+    plt.close(fig)
 
 
 def test_model_process(model, test_dataloader):
@@ -79,7 +92,7 @@ def test_model_process(model, test_dataloader):
 
     # 计算测试准确率
     test_acc = test_corrects.double().item() / test_num
-    print("测试的准确率为：", test_acc)
+    print(f"测试准确率 {int(test_corrects.item())}/{test_num} = {test_acc:.2%}")
     show_predictions(images, predictions, labels)
 
 

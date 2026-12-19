@@ -1,6 +1,6 @@
 # 用 LeNet 识别避雷器、断路器和变压器
 
-在 VS Code 中打开 lenetfuxian 文件夹，选择 pytorch 环境。已经有训练好的权重，直接运行 model_test.py 就能看到结果。所有数据和结果路径都相对于本项目目录。
+可在 [Google Colab](https://colab.research.google.com/github/chengchengkkk/LeNet/blob/main/run_on_colab.ipynb) 中运行，也可在 VS Code 中打开本目录，选择已安装项目依赖的 Python 环境。已经有训练好的权重，直接运行 model_test.py 就能看到结果。所有数据和结果路径都相对于本项目目录。
 
 ## 运行顺序
 
@@ -32,7 +32,7 @@
 在本目录打开 PowerShell，把下面的示例路径换成自己的设备近景图片路径。
 
 ```powershell
-& 'D:\shenduxuexi\miniconda\envs\pytorch\python.exe' .\predict.py 'D:\照片\设备.jpg'
+python .\predict.py 'D:\照片\设备.jpg'
 ```
 
 不传路径时示范一张已有测试图片。模型只会在这三个类别中选择一个。请先把一张全景中的目标设备单独裁出，其他设备类别也会被强制分到这三类之一。
